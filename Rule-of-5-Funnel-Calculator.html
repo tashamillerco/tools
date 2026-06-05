@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Rule of 5 Profit Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES
+============================================================ */
+:root {
+  --cream:        #f9f6f1;
+  --cream-dark:   #f2ede5;
+  --blush:        #e8c9c0;
+  --blush-light:  #f4e4df;
+  --taupe:        #c4b5a5;
+  --taupe-dark:   #9e8e7e;
+  --champagne:    #d4c5a9;
+  --champagne-dk: #b8a98d;
+  --ink:          #2c2420;
+  --ink-mid:      #5a4e47;
+  --ink-light:    #7d6e67;
+  --white:        #ffffff;
+  --shadow:       0 2px 20px rgba(100,80,70,0.08);
+  --shadow-hover: 0 6px 30px rgba(100,80,70,0.14);
+  --radius:       20px;
+  --radius-sm:    12px;
+}
+
+/* ============================================================
+   RESET & BASE
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: 60px;
+  -webkit-font-smoothing: antialiased;
+  font-weight: 400;
+}
+input[type="number"],
+input[type="text"] { -moz-appearance: textfield; }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ============================================================
+   HEADER
+============================================================ */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--cream-dark);
+  padding: 36px 24px 30px;
+  text-align: center;
+}
+.header-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin-bottom: 10px;
+}
+.header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.header h1 em { font-style: italic; color: var(--taupe-dark); }
+.header-sub {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-mid);
+  font-weight: 400;
+}
+
+/* ============================================================
+   LAYOUT
+============================================================ */
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ============================================================
+   SECTION LABEL
+============================================================ */
+.section-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 44px 0 20px;
+  letter-spacing: -0.01em;
+}
+.section-label span { font-style: italic; color: var(--taupe-dark); }
+
+/* ============================================================
+   TOP CONTROLS
+============================================================ */
+.top-controls {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 32px;
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 160px;
+}
+.ctrl-group label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-prefix {
+  position: absolute;
+  left: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--taupe-dark);
+  pointer-events: none;
+  line-height: 1;
+}
+.input-suffix {
+  position: absolute;
+  right: 14px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--taupe-dark);
+  pointer-events: none;
+}
+.ctrl-group input {
+  width: 100%;
+  padding: 12px 14px 12px 28px;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ctrl-group input.no-prefix { padding-left: 14px; padding-right: 32px; }
+.ctrl-group input.no-affix  { padding-left: 14px; }
+.ctrl-group input:focus {
+  border-color: var(--champagne-dk);
+  background: var(--white);
+}
+
+/* Profit margin collapsible helper */
+.margin-helper-toggle {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--taupe-dark);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s;
+}
+.margin-helper-toggle:hover { color: var(--ink-mid); }
+.margin-helper-body {
+  display: none;
+  margin-top: 10px;
+  background: var(--cream-dark);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.65;
+}
+.margin-helper-body.open { display: block; }
+.margin-helper-body .formula {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.margin-helper-body .example {
+  margin-bottom: 10px;
+}
+.margin-helper-body .tiers {
+  border-top: 1px solid var(--taupe);
+  padding-top: 8px;
+  margin-top: 4px;
+}
+.margin-helper-body .tier-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+.margin-helper-body .tier-range {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Timeframe segmented toggle */
+.toggle-group {
+  display: flex;
+  gap: 0;
+  background: var(--cream-dark);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  height: 50px;
+}
+.toggle-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-light);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+.toggle-btn.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 8px rgba(100,80,70,0.1);
+  font-weight: 500;
+}
+
+/* Monthly Revenue Target chip */
+.monthly-target-chip {
+  background: var(--cream-dark);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.5;
+  align-self: flex-end;
+  white-space: nowrap;
+}
+.monthly-target-chip strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  display: block;
+}
+
+/* ============================================================
+   FUNNEL CARDS STRIP
+============================================================ */
+.funnel-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+.funnel-strip .card-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+.funnel-strip .card-wrap:not(:last-child)::after {
+  content: '›';
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: var(--taupe);
+  z-index: 2;
+  pointer-events: none;
+}
+.funnel-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  border: 1.5px solid transparent;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.funnel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.funnel-card.frontend-card {
+  border-color: var(--champagne-dk);
+  background: linear-gradient(160deg, #fff 60%, #fdf8f2 100%);
+}
+.card-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin-bottom: -4px;
+}
+.frontend-card .card-tag { color: var(--champagne-dk); }
+
+.card-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.card-field-label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  font-weight: 600;
+}
+.card-field input {
+  width: 100%;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  padding: 9px 12px;
+}
+.card-field input[type="number"] {
+  font-size: 19px;
+}
+.card-field input:focus {
+  border-color: var(--champagne-dk);
+  background: var(--white);
+}
+/* Name field uses textarea so long names wrap naturally */
+.card-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--cream-dark);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  padding: 9px 12px;
+  resize: none;
+  overflow: hidden;
+  line-height: 1.45;
+  min-height: 40px;
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.card-field textarea:focus {
+  border-color: var(--champagne-dk);
+  background: var(--white);
+}
+
+/* Rate field with % suffix */
+.card-field .rate-wrap { position: relative; }
+.card-field .rate-wrap input { padding-right: 26px; }
+.card-field .rate-suffix {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--taupe-dark);
+  pointer-events: none;
+}
+
+/* Conversion rate assumption note */
+.rate-assumption-note {
+  font-size: 9.5px;
+  color: var(--ink-mid);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
+/* "Required Buyers" display on front-end card */
+.buyers-display {
+  background: var(--cream-dark);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: center;
+}
+.buyers-display-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.buyers-display-sub {
+  font-size: 10px;
+  color: var(--ink-light);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+/* Expected buyers row on bump/upsell cards */
+.expected-buyers {
+  background: var(--blush-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--ink-mid);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.expected-buyers strong {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Contribution pill at card bottom */
+.card-contribution {
+  font-size: 11px;
+  color: var(--ink-mid);
+  background: var(--cream-dark);
+  border-radius: 40px;
+  padding: 4px 10px;
+  text-align: center;
+  font-weight: 500;
+  margin-top: auto;
+}
+
+/* ============================================================
+   SUMMARY CARDS
+============================================================ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+.summary-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  border: 1.5px solid transparent;
+  transition: transform 0.2s, box-shadow 0.2s;
+  animation: fadeUp 0.4s ease both;
+}
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.summary-card.accent {
+  border-color: var(--champagne-dk);
+  background: linear-gradient(160deg, #fff 60%, #fdf8f2 100%);
+}
+.summary-card-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+}
+.summary-card-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.summary-card-sub {
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.45;
+}
+.summary-card:nth-child(1) { animation-delay: 0.05s; }
+.summary-card:nth-child(2) { animation-delay: 0.10s; }
+.summary-card:nth-child(3) { animation-delay: 0.15s; }
+.summary-card:nth-child(4) { animation-delay: 0.20s; }
+.summary-card:nth-child(5) { animation-delay: 0.25s; }
+.summary-card:nth-child(6) { animation-delay: 0.30s; }
+
+
+
+/* ============================================================
+   SUMMARY BAR
+============================================================ */
+.summary-bar {
+  background: #e8e0d8;
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.summary-bar-label {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 400;
+  max-width: 500px;
+  line-height: 1.75;
+}
+.summary-bar-label p + p { margin-top: 2px; }
+.summary-bar-highlight {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 600;
+  color: var(--ink);
+  font-style: italic;
+  text-align: right;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-light);
+  font-weight: 300;
+  padding: 0 20px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 980px) {
+  .funnel-strip { grid-template-columns: repeat(3, 1fr); }
+  .funnel-strip .card-wrap:nth-child(3)::after { display: none; }
+}
+@media (max-width: 640px) {
+  .funnel-strip { grid-template-columns: 1fr; }
+  .funnel-strip .card-wrap::after { display: none; }
+  .top-controls { padding: 20px; gap: 16px; }
+  .summary-bar { padding: 22px; }
+  .summary-bar-highlight { text-align: left; }
+  .monthly-target-chip { align-self: stretch; }
+}
+
+/* ============================================================
+   ANIMATION
+============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-eyebrow">Funnel Planning Tool</div>
+  <h1>The Rule of <em>5</em> Profit Calculator</h1>
+  <p class="header-sub">See exactly how many front-end sales you need to hit your revenue goal.</p>
+</div>
+
+<div class="container">
+
+  <!-- TOP CONTROLS -->
+  <div class="top-controls">
+
+    <!-- Total Revenue Goal -->
+    <div class="ctrl-group">
+      <label for="revenueGoal">Total Revenue Goal</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="revenueGoal" value="20000" min="0" step="100" />
+      </div>
+    </div>
+
+    <!-- Timeframe Length -->
+    <div class="ctrl-group" style="max-width:130px; flex:0 1 130px;">
+      <label for="timeframeValue">Timeframe Length</label>
+      <div class="input-wrap">
+        <input type="number" id="timeframeValue" class="no-affix" value="12" min="1" step="1" />
+      </div>
+    </div>
+
+    <!-- Timeframe Unit -->
+    <div class="ctrl-group" style="max-width:210px; flex:0 1 210px;">
+      <label>Timeframe Unit</label>
+      <div class="toggle-group" id="unitToggle">
+        <button class="toggle-btn" data-unit="days"   onclick="setUnit('days')">Days</button>
+        <button class="toggle-btn active" data-unit="months" onclick="setUnit('months')">Months</button>
+        <button class="toggle-btn" data-unit="years"  onclick="setUnit('years')">Years</button>
+      </div>
+    </div>
+
+    <!-- Profit Margin -->
+    <div class="ctrl-group">
+      <label for="profitMargin">Profit Margin</label>
+      <div class="input-wrap">
+        <input type="number" id="profitMargin" class="no-prefix" value="70" min="0" max="100" step="1" />
+        <span class="input-suffix">%</span>
+      </div>
+      <!-- Collapsible helper -->
+      <button class="margin-helper-toggle" onclick="toggleMarginHelper()" id="marginHelperBtn">
+        ⓘ How do I calculate profit margin?
+      </button>
+      <div class="margin-helper-body" id="marginHelperBody">
+        <div class="formula">Profit Margin = (Revenue − Expenses) ÷ Revenue × 100</div>
+        <div class="example">
+          <strong>Example</strong><br>
+          Revenue: $10,000 &nbsp;·&nbsp; Expenses: $3,000 &nbsp;·&nbsp; Profit: $7,000<br>
+          Profit Margin: <strong>70%</strong>
+        </div>
+        <div class="tiers">
+          <div style="font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--taupe-dark); margin-bottom:6px;">Typical Digital Product Business Margins</div>
+          <div class="tier-row"><span class="tier-range">85 – 95%</span><span>Organic traffic, low expenses</span></div>
+          <div class="tier-row"><span class="tier-range">70 – 85%</span><span>Small ad spend, software costs</span></div>
+          <div class="tier-row"><span class="tier-range">40 – 70%</span><span>Aggressive paid advertising</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Revenue Target chip -->
+    <div class="monthly-target-chip" id="monthlyTargetChip">
+      <strong id="monthlyTargetValue">—</strong>
+      Monthly Revenue Target
+    </div>
+
+  </div>
+
+  <!-- FUNNEL CARDS -->
+  <div class="section-label">Your <span>funnel</span> structure</div>
+  <div class="funnel-strip" id="funnelStrip"></div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="section-label">Your <span>numbers</span></div>
+  <div class="summary-grid" id="summaryGrid"></div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="summary-bar-label" id="barLabel">Fill in your funnel above to see your front-end sales target.</div>
+    <p class="summary-bar-highlight" id="barHighlight"></p>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<footer>
+  This calculator is for planning purposes only. Actual results depend on traffic, offer quality, conversion rates, and follow-up.<br><br>
+  © 2026 TashaMiller.Co. All rights reserved.
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ------------------------------------------------------------------
+     AUTO-RESIZE TEXTAREA
+  ------------------------------------------------------------------ */
+  function autoResize(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = ta.scrollHeight + 'px';
+  }
+
+  /* ------------------------------------------------------------------
+     DEFAULTS
+  ------------------------------------------------------------------ */
+  const DEFAULTS = [
+    { tag: 'Front-End Product', name: 'Front-End Product', price: 27, rate: 100, isFront: true  },
+    { tag: 'Order Bump',        name: 'Order Bump',        price: 9,  rate: 34,  isFront: false },
+    { tag: 'Upsell 1',         name: 'Upsell 1',          price: 24, rate: 16,  isFront: false },
+    { tag: 'Upsell 2',         name: 'Upsell 2',          price: 17, rate: 13,  isFront: false },
+    { tag: 'Upsell 3',         name: 'Upsell 3',          price: 97, rate: 4,   isFront: false },
+  ];
+
+  /* ------------------------------------------------------------------
+     STATE
+  ------------------------------------------------------------------ */
+  let state = loadState();
+
+  /* ------------------------------------------------------------------
+     PROFIT MARGIN HELPER TOGGLE
+  ------------------------------------------------------------------ */
+  function toggleMarginHelper() {
+    const body = document.getElementById('marginHelperBody');
+    body.classList.toggle('open');
+  }
+
+  /* ------------------------------------------------------------------
+     UNIT TOGGLE
+  ------------------------------------------------------------------ */
+  function setUnit(unit, skipSave) {
+    state.unit = unit;
+    document.querySelectorAll('#unitToggle .toggle-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.unit === unit);
+    });
+    if (!skipSave) { saveState(); recalc(); }
+  }
+
+  /* ------------------------------------------------------------------
+     MONTHLY TARGET CALCULATION
+  ------------------------------------------------------------------ */
+  function monthlyTarget() {
+    const goal = state.goal;
+    const val  = state.timeframeValue || 1;
+    const unit = state.unit;
+    if (unit === 'days')  return goal / (val / 30);
+    if (unit === 'years') return goal / (val * 12);
+    return goal / val; // months
+  }
+
+  /* ------------------------------------------------------------------
+     BUILD FUNNEL CARDS
+  ------------------------------------------------------------------ */
+  function buildCards() {
+    const strip = document.getElementById('funnelStrip');
+    strip.innerHTML = '';
+
+    state.products.forEach((p, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'card-wrap';
+
+      let middleHTML = '';
+
+      if (p.isFront) {
+        /* Front-end card: Required Buyers display (no conversion rate) */
+        middleHTML = `
+          <div class="card-field">
+            <div class="card-field-label">Required Buyers</div>
+            <div class="buyers-display">
+              <div class="buyers-display-value" id="fe-buyers-value">—</div>
+              <div class="buyers-display-sub">This is the first offer in your funnel.</div>
+            </div>
+          </div>`;
+      } else {
+        /* Bump / upsell cards: editable conversion rate + expected buyers */
+        middleHTML = `
+          <div class="card-field">
+            <div class="card-field-label">Conversion Rate</div>
+            <div class="rate-wrap">
+              <input type="number" value="${p.rate}" min="0" max="100"
+                data-idx="${i}" data-field="rate" />
+              <span class="rate-suffix">%</span>
+            </div>
+            <div class="rate-assumption-note">User-entered assumption. This calculator does not predict conversion rates.</div>
+          </div>
+          <div class="expected-buyers" id="expected-${i}">
+            <span>Expected buyers</span>
+            <strong id="exp-val-${i}">—</strong>
+          </div>`;
+      }
+
+      wrap.innerHTML = `
+        <div class="funnel-card${p.isFront ? ' frontend-card' : ''}">
+          <div class="card-tag">${p.tag}</div>
+
+          <div class="card-field">
+            <div class="card-field-label">Product Name</div>
+            <textarea rows="1" data-idx="${i}" data-field="name">${esc(p.name)}</textarea>
+          </div>
+
+          <div class="card-field">
+            <div class="card-field-label">Price</div>
+            <input type="number" value="${p.price}" min="0" data-idx="${i}" data-field="price" />
+          </div>
+
+          ${middleHTML}
+
+          <div class="card-contribution" id="contrib-${i}">—</div>
+        </div>
+      `;
+
+      strip.appendChild(wrap);
+    });
+
+    strip.querySelectorAll('input, textarea').forEach(el => {
+      el.addEventListener('input', onCardInput);
+    });
+
+    /* Auto-resize all textareas now that they are in the DOM */
+    strip.querySelectorAll('textarea').forEach(ta => {
+      autoResize(ta);
+      ta.addEventListener('input', () => autoResize(ta));
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     CARD INPUT HANDLER
+  ------------------------------------------------------------------ */
+  function onCardInput(e) {
+    const idx   = parseInt(e.target.dataset.idx);
+    const field = e.target.dataset.field;
+    const val   = e.target.value;
+    if (field === 'name') {
+      state.products[idx].name = val;
+    } else {
+      state.products[idx][field] = parseFloat(val) || 0;
+    }
+    saveState();
+    recalc();
+  }
+
+  /* ------------------------------------------------------------------
+     TOP CONTROL LISTENERS
+  ------------------------------------------------------------------ */
+  document.getElementById('revenueGoal').addEventListener('input', e => {
+    state.goal = parseFloat(e.target.value) || 0;
+    saveState(); recalc();
+  });
+  document.getElementById('timeframeValue').addEventListener('input', e => {
+    state.timeframeValue = parseFloat(e.target.value) || 1;
+    saveState(); recalc();
+  });
+  document.getElementById('profitMargin').addEventListener('input', e => {
+    state.margin = parseFloat(e.target.value) || 0;
+    saveState(); recalc();
+  });
+
+  /* ------------------------------------------------------------------
+     CORE CALCULATIONS
+  ------------------------------------------------------------------ */
+  function recalc() {
+    const products = state.products;
+    const moTarget = monthlyTarget();
+    const margin   = state.margin / 100;
+
+    /* Update monthly chip */
+    document.getElementById('monthlyTargetValue').textContent = fmtMoney(moTarget);
+
+    /* ACV — inline calculation */
+    let acv = products[0].price;
+    for (let i = 1; i < products.length; i++) {
+      acv += products[i].price * (products[i].rate / 100);
+    }
+
+    /* Front-end sales needed */
+    const feSalesMonth = acv > 0 ? Math.ceil(moTarget / acv) : 0;
+    const feSalesDay   = feSalesMonth > 0 ? (feSalesMonth / 30).toFixed(1) : '0.0';
+
+    /* Projected funnel revenue */
+    const projRevenue = feSalesMonth * acv;
+
+    /* Estimated profit */
+    const estProfit = projRevenue * margin;
+
+    /* Update front-end Required Buyers */
+    const feBuyersEl = document.getElementById('fe-buyers-value');
+    if (feBuyersEl) feBuyersEl.textContent = fmt(feSalesMonth);
+
+    /* Update contribution pills + expected buyers */
+    products.forEach((p, i) => {
+      const contrib = document.getElementById(`contrib-${i}`);
+      if (!contrib) return;
+
+      if (p.isFront) {
+        const rev = p.price * feSalesMonth;
+        contrib.textContent = `${fmtMoney(rev)} / month from entry product`;
+      } else {
+        const buyers = Math.ceil(feSalesMonth * (p.rate / 100));
+        const rev    = buyers * p.price;
+        const expVal = document.getElementById(`exp-val-${i}`);
+        if (expVal) expVal.textContent = fmt(buyers);
+        contrib.textContent = `${fmtMoney(rev)} / month from ${fmt(buyers)} buyers`;
+      }
+    });
+
+    /* Render summary cards */
+    renderSummary({ acv, moTarget, projRevenue, feSalesMonth, feSalesDay, estProfit });
+
+    /* Summary bar — two sentences */
+    const tfVal   = state.timeframeValue;
+    const tfUnit  = state.unit;
+    const barEl   = document.getElementById('barLabel');
+    barEl.innerHTML =
+      `<p>To reach ${fmtMoney(state.goal)} within ${tfVal} ${tfUnit}, you need approximately <strong>${fmt(feSalesMonth)}</strong> front-end sales per month.</p>` +
+      `<p>That is about <strong>${feSalesDay}</strong> sales per day.</p>`;
+
+    document.getElementById('barHighlight').innerHTML =
+      `${fmt(feSalesMonth)} sales / mo<br><span style="font-size:0.75em;opacity:.7">${feSalesDay} per day</span>`;
+  }
+
+  /* ------------------------------------------------------------------
+     RENDER SUMMARY CARDS (6 cards)
+  ------------------------------------------------------------------ */
+  function renderSummary({ acv, moTarget, projRevenue, feSalesMonth, feSalesDay, estProfit }) {
+    const grid = document.getElementById('summaryGrid');
+    const cards = [
+      {
+        label: 'Average Cart Value',
+        value: fmtMoney(acv),
+        sub: 'per front-end sale',
+        accent: true
+      },
+      {
+        label: 'Monthly Revenue Target',
+        value: fmtMoney(moTarget),
+        sub: 'derived from your timeframe',
+        accent: false
+      },
+      {
+        label: 'Projected Funnel Revenue',
+        value: fmtMoney(projRevenue),
+        sub: 'Assumes conversion rates perform exactly as entered.',
+        accent: false
+      },
+      {
+        label: 'Front-End Sales Needed',
+        value: fmt(feSalesMonth),
+        sub: 'per month',
+        accent: false
+      },
+      {
+        label: 'Daily Sales Needed',
+        value: feSalesDay,
+        sub: 'per day (30-day month)',
+        accent: false
+      },
+      {
+        label: 'Estimated Profit',
+        value: fmtMoney(estProfit),
+        sub: `at ${state.margin}% margin`,
+        accent: false
+      },
+    ];
+
+    grid.innerHTML = cards.map((c, i) => `
+      <div class="summary-card${c.accent ? ' accent' : ''}" style="animation-delay:${(i+1)*0.05}s">
+        <div class="summary-card-label">${c.label}</div>
+        <div class="summary-card-value">${c.value}</div>
+        <div class="summary-card-sub">${c.sub}</div>
+      </div>
+    `).join('');
+  }
+
+  /* ------------------------------------------------------------------
+     HELPERS
+  ------------------------------------------------------------------ */
+  function fmt(n) {
+    if (isNaN(n) || !isFinite(n)) return '0';
+    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n);
+  }
+  function fmtMoney(n) {
+    if (isNaN(n) || !isFinite(n)) return '$0';
+    return '$' + new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  }
+  function esc(str) {
+    return String(str).replace(/"/g, '&quot;');
+  }
+
+  /* ------------------------------------------------------------------
+     LOCAL STORAGE
+  ------------------------------------------------------------------ */
+  function saveState() {
+    try { localStorage.setItem('r5_state_v3', JSON.stringify(state)); } catch(e) {}
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem('r5_state_v3');
+      if (saved) {
+        const s = JSON.parse(saved);
+        s.products.forEach((p, i) => {
+          p.isFront = DEFAULTS[i].isFront;
+          p.tag     = DEFAULTS[i].tag;
+        });
+        if (!s.unit)           s.unit           = 'months';
+        if (!s.timeframeValue) s.timeframeValue  = 12;
+        return s;
+      }
+    } catch(e) {}
+    return {
+      goal:           20000,
+      margin:         70,
+      unit:           'months',
+      timeframeValue: 12,
+      products:       DEFAULTS.map(d => ({ ...d }))
+    };
+  }
+
+  /* ------------------------------------------------------------------
+     RESTORE UI & INIT
+  ------------------------------------------------------------------ */
+  document.getElementById('revenueGoal').value    = state.goal;
+  document.getElementById('profitMargin').value   = state.margin;
+  document.getElementById('timeframeValue').value = state.timeframeValue;
+  setUnit(state.unit, true);
+
+  buildCards();
+  recalc();
+</script>
+</body>
+</html>
